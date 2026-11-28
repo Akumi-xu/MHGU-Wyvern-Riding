@@ -1,4 +1,4 @@
-MHGU 多怪物御龙 v0.15.0-test15-Recomp
+MHGU 多怪物御龙 v0.18.17-test35-Recomp
 
 适用版本为 Windows MHGU Recomp 0.18.1（Forge 2.0.0）。
 测试版在离线单人任务中生效。每只怪使用自己的 GU 原版动作。
@@ -6,35 +6,59 @@ MHGU 多怪物御龙 v0.15.0-test15-Recomp
 安装
 把压缩包解压到 Recomp 的 Mods 目录下一个独立文件夹，例如 RathianRide。
 目录结构为 Mods/RathianRide/romfs/nativeNX/plugins/rathian_ride.nro。
-从上一版升级时，在同一目录替换 rathian_ride.nro。可保留已修改的 INI，新增项目会使用默认值。
-如需编辑新增项目，请从包内中文 INI 复制对应设置。
+从上一版升级时，在同一目录替换 rathian_ride.nro。可保留已修改的 INI，新增项目会使用默认值。公开包使用 GU 原生音效。若你已在本机准备可选音效库，可保留 romfs/nativeNX/arc/forge/ride_audio.arc。
+保留旧 INI 时，将 [Charge] RelayDistance 改为 800 即可使用新版默认距离。需要新版默认音量时，把 [Damage] HitImpactGainDb 改为 8，并将 [Charge] WallImpactGainDb 设为 10。
 卸载时移除 RathianRide 文件夹即可。
 
 操作
-用 GU 原版跳跃攻击或平地普通攻击积累骑乘值。怪物进入待骑乘动作后，靠近并按 A 主动上背。
-待骑乘倒地默认持续 8 秒，普通御龙和撞怪后的接力都使用这个时长。
+用 GU 原版跳跃攻击或平地普通攻击积累骑乘值。怪物进入待骑乘动作后，收刀走近或跑近，看到 A「御龙」提示时按 A 上背。提前按住 A 时，松开后再按。
+待骑乘倒地默认持续 15 秒，普通御龙和撞怪后的接力都使用这个时长。
 平地命中按原版标准跳跃攻击的四分之一累积。原版 30 点时，两个平地命中依次计入 7 和 8 点。
-左摇杆按画面方向移动及转向，起步逐步加速，急转弯时减速，松开摇杆后缓停。各怪物使用自己的原版步态。
+左摇杆按画面方向移动及转向，播放各怪物自己的原版奔跑动作。起步逐步加速，急转弯时减速，松开摇杆后缓停。
+坐骑低血量时使用同一套普通移动步态。推左摇杆不会触发冲撞攻击或接力，按 ZR 才能发动冲撞。
+雌火龙和雄火龙用原版地面奔跑步态。摇杆可以转向，低血量时也保持奔跑。普通奔跑步频可用 [Controls] RathRunRate 调整。按 ZR 发动带攻击判定的龙车。
+青熊兽、白兔兽、赤甲兽的普通奔跑提高了步频与实际速度。可用 [Controls] SmallBeastRunRate 调整。
 右摇杆环顾，按 L 把镜头转回怪物背后。左右移动和环顾均对应摇杆方向。
 按 X 使用主攻击，按 Y 使用第二种攻击，按 B 下马。
 接管后，猎人保持骑乘姿势。原版刺击、忍耐、怪物挣扎及挣脱累积在御龙期间关闭。
+御龙期间，坐骑暂停原版 AI 选招。受到攻击仍会扣血，但受击硬直或倒地不会打断操控。撞墙反弹、撞墙下马和死亡沿用各自的流程。下马后存活的坐骑恢复原版 AI。
 雌火龙和雄火龙的 Y 为各自原版火球，其余怪物的招式随怪物变化。
-按 ZR 按起冲时坐骑的朝向冲刺。通用地面冲刺可从走路直接加速，结束后继续推杆即可接着走。
+用 X 或 Y 攻击其他大型怪物并造成伤害时，为画面左下方的御龙绝技槽蓄能。默认每次有效命中增加 25%，多段命中分别结算。
+绝技槽满后按住 R 再按 X，坐骑锁定同区可达的目标，自动转向、走近并连续出招。优先追击最近被你打中的怪物。找不到可攻击目标时保留满槽。
+单按 X 始终是主攻击。绝技槽未满时，按住 R 再按 X 仍是主攻击。
+雌火龙和雄火龙依次使用火球、甩尾、火球。其余支持御龙的怪物按各自原版动作使用主攻击、副攻击、主攻击。
+连招期间可以环顾或按 B 下马。正常打完后交还操控。绝技槽在下马时清空。
+按 ZR 沿坐骑起冲时的朝向冲撞。火龙使用原版龙车，赤甲兽使用原版滚撞，大名盾蟹使用原版地面冲锋。迅龙和四种速龙王用各自的原版奔跑动作沿地面冲刺。冲撞结束后可继续用摇杆奔跑。
+各怪物按原版动作的前摇帧加快播放，前冲、滚动和收招沿用原版动作节奏。起手即推进的动作维持原速。前摇倍率在 INI 的 [Charge] WindupSpeedMultiplier 中调整，默认 2.5，设为 1 恢复原版前摇。
 正面撞中另一只大型怪物时，首次碰撞结算伤害，猎人随后自动下马。
-如果对方存活并支持御龙，会进入原版待骑乘动作。下马后使用 GU 的猎人镜头。看到 A「御龙」提示后，靠近并按 A 上背。
-撞上墙壁时坐骑倒地，猎人自动下马。
+如果对方存活、支持御龙且冷却结束，会进入原版待骑乘动作。下马后使用 GU 的猎人镜头。收刀靠近对方后，按 A 接力御龙。
+前两次撞墙时，坐骑保持撞前朝向并向后反弹，猎人留在背上。站稳后可继续操控和冲刺。
+新版操控在反弹和站稳后的停留期间保持镜头正向、撞前视野角和距离上限。站稳后再次操作会恢复常规取景。
+同一次御龙第三次撞墙时坐骑倒地，猎人自动下马。
+御龙攻击或冲撞确实打伤其他大型怪物时，命中点出现加强的血花和火花，同时播放命中音并发送短震动。
+撞墙时在接触处出现冲击光和飞散碎屑，同时播放撞墙音并发送手柄震动，含第三次倒地下马。可选的《崛起》音效库使用不会随镜头距离衰减的混音。
+冲刺推进时连续受阻也算撞墙，适用于空气墙。起步、减速和收招时的正常停顿单独处理。
 下马后怪物恢复原版 AI。
-待骑乘时通过 GU 的原生提示框显示确认键。上背后，操作提示缩至原来的 82%，显示在屏幕下方、骑乘槽与狩技图标之间。
+待骑乘时，A「御龙」在屏幕下方固定显示，字和按键图案按早期原版提示的大小绘制。离开范围或拔刀后消失。显示和消失均无通知音。上背后的原生操作提示位于骑乘槽与狩技图标之间。
 
 调参
 使用 UTF-8 编辑与插件同目录的 rathian_ride.ini。每项有中文注释，改完重启 Recomp。
 GroundMountPercent 默认为 25。设为 0 时沿用原版跳跃积累。
 DurationSeconds 默认 30 秒，为御龙时间上限。设为 0 可关闭时间限制。受击、主动下马和撞墙仍可能提前结束。
+CooldownSeconds 默认 300 秒，从每只怪物下马时单独计时。冷却中仍可打伤该怪物，骑乘值积累和撞怪接力要等冷却结束。设为 0 可关闭限制。
 旧版配置中的 NativeStrugglePercent 已停用。
 MeleeBonus、ProjectileBonus、ChargeBonus 是在原版怪物伤害上增加的点数。
-ChargeImpactDamage 默认为 100，由任务和怪物的原版伤害倍率结算。原版龙车已经命中时并入该次伤害。设为 0 可关闭新增的撞怪效果。
-ReadySeconds 默认 8 秒，调整普通御龙和接力的待骑乘时间，取代旧版 RelaySeconds。
-RelayDistance 调整普通御龙和接力上背的可交互距离。ShowPrompts=0 可隐藏按键提示。
+ChargeImpactDamage 默认为 100，由任务和怪物的原版伤害倍率结算。设为 0 可关闭新增的撞怪效果。
+ReadySeconds 默认 15 秒，调整普通御龙和接力的待骑乘时间，取代旧版 RelaySeconds。
+RelayDistance 调整普通御龙和接力的提示及上背距离，默认 800 游戏单位。ShowPrompts=0 可隐藏按键提示。
+WallHitsToDismount 调整撞墙下马次数。WallReboundDistance 和 WallReboundFrames 调整反弹补退的距离和时长。
+HitImpactSound 和 WallImpactSound 分别控制命中声与撞墙声。公开包使用 GU 音效。下列音量增益仅用于在本机另外准备的音效库。
+HitImpactGainDb 和 WallImpactGainDb 分别控制《崛起》命中与撞墙音效的附加增益，默认为 8 和 10 分贝。
+HitImpactEffectScale 和 WallImpactEffectScale 分别设定命中与撞墙特效的大小，默认 1.75 和 2.25，设为 0 关闭对应特效。
+HitImpactRumble 和 WallImpactRumble 分别设定命中与撞墙震动强度，默认 0.78 和 0.85，设为 0 关闭对应震动。震动还需在游戏设置中启用。
+WallStallFrames 默认为 6，调整冲刺受阻判定需要的连续帧数。设为 0 时只按原来的墙面查询来判定撞墙。
+[Finisher] 的 HitGaugePercent、DamageBonus、TargetRange 分别设置每次命中蓄能百分比、绝技附加攻击值和锁定距离。蓄能设为 0 关闭绝技。
+GroundSpeedMultiplier 默认为 1.9。RathSpeedMultiplier 默认为 1.12，对雌火龙和雄火龙的冲撞推进生效。
 INI 中还可修改冲刺倍率、攻击占用时长、摇杆死区与镜头参数。
 RiseControls 默认对名单内的怪物开启新版操控。HoldRToMove 默认关闭，设为 1 后需要按住 R 才能用摇杆驱动。
 SteeringSpeed、OrbitSpeed、FollowResponse 分别控制新版的转身速度、环顾速度和镜头跟随速度。
@@ -49,7 +73,27 @@ AccelerationFrames、BrakingFrames 和 GroundRampFrames 可调整走路起步、
 名单内的怪物也涵盖对应的稀少种、二名和特殊个体。霸龙、崩龙、巨型古龙、阁螳螂的巨型墟城及黑龙系沿用原版。
 
 实测与已知限制
-镜头按体型取景并平滑跟随坐骑。遇到墙时会尝试抬高或侧移，空间仍不足时逐步扩大视野，离开墙面后逐步拉远。
+常规御龙镜头按体型取景并平滑跟随坐骑。靠墙时尝试抬高或侧移，空间仍不足时逐步扩大视野。
 玩家指挥的攻击命中其他大型怪物时增加伤害，实际扣血仍由 GU 结算。
-近战、火球等投射物及冲撞实际打中并造成伤害时，在命中位置播放 GU 的命中音效和血花。
 不同地形及怪物体型会影响镜头和冲刺。当前版本的实测覆盖代表性怪物。
+
+
+English quick guide
+
+Verified on Windows MHGU Recomp 0.18.1 with Forge 2.0.0 in offline single-player.
+Multiplayer and other platforms remain untested.
+
+Extract this ZIP into a separate folder under Recomp's mods directory. The plugin path for a folder named RathianRide is shown below.
+mods/RathianRide/romfs/nativeNX/plugins/rathian_ride.nro
+To update, replace the NRO and keep your existing INI and any locally prepared ride_audio.arc.
+To uninstall, remove the mod folder. If the plugin fails to load, check the Recomp log for rathian-ride.
+
+Sheathe your weapon and press A near a mount-ready monster. Use the left stick to run,
+the right stick to look, and L to recenter the camera. X/Y attack, ZR charges, and B dismounts.
+Use R+X when the finisher gauge is full. A ram into an eligible large monster can set up a mount relay.
+The INI controls riding duration, cooldown, attack strength, movement and camera. Restart Recomp after editing.
+The public package uses GU's built-in hit and wall-impact sounds. The optional Rise sound bank is prepared locally.
+
+Seven monsters were sampled at full and low HP. Ordinary movement on Uragaan did no damage to Rathalos,
+while a ZR ram dealt 103 HP of damage and automatically dismounted the rider. GU sound requests were
+also confirmed for a wall rebound and a monster hit in the public package configuration.

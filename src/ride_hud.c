@@ -1,4 +1,5 @@
 #include "ride_hud.h"
+#include "ride_config.h"
 
 #include <stdbool.h>
 
@@ -11,6 +12,17 @@ extern void forge_log(int, const char *, ...);
 typedef const char *(*MessageFn)(uint32_t, int32_t, int32_t, uint32_t);
 typedef uint32_t (*FindUIFn)(uint32_t, uint32_t);
 typedef int32_t (*QueueNoticeFn)(uint32_t, uint32_t, uint32_t);
+
+typedef struct { float x, y; } Vec2;
+typedef struct { uint32_t id, flags; Vec2 pos, size; } Viewport;
+extern const Viewport *igGetMainViewport(void);
+extern void *igGetFont(void);
+extern void *igGetForegroundDrawList_Nil(void);
+extern void ImDrawList_AddRectFilled(void *, Vec2, Vec2, uint32_t, float, uint32_t);
+extern void ImDrawList_AddText_Vec2(void *, Vec2, uint32_t, const char *, const char *);
+extern void ImDrawList_AddText_FontPtr(void *, void *, float, Vec2, uint32_t,
+                                       const char *, const char *, float, const void *);
+extern void ImDrawList_AddCircleFilled(void *, Vec2, float, uint32_t, int);
 
 enum {
     UI_MANAGER = 0x1899458, INFO_WINDOW = 1,
@@ -28,14 +40,16 @@ static const float riding_guide_y_offset = 320.0f;
 #define RIDE_ATTACKS "<ICON PAD_X> 主攻击   <ICON PAD_Y> 副攻击   <ICON PAD_ZR> 冲撞   <ICON PAD_B> 下马"
 #define RIDE_CAMERA "<ICON ANALOG_RS> 环顾   <ICON PAD_L> 镜头回正"
 #define HOLD_MOVE "<ICON PAD_R>+<ICON ANALOG> 移动"
+#define FINISHER_READY "<ICON PAD_R>+<ICON PAD_X> 御龙绝技"
 
 static const char *const labels[] = {
     "",
     "<ICON ANALOG> 移动   " RIDE_CAMERA "\n" RIDE_ATTACKS,
     HOLD_MOVE "   " RIDE_CAMERA "\n" RIDE_ATTACKS,
     HOLD_MOVE "\n" RIDE_ATTACKS,
-    "<ICON PAD_A> 靠近后御龙",
-    "<ICON PAD_A> 御龙",
+    FINISHER_READY "   " RIDE_CAMERA "\n" RIDE_ATTACKS,
+    FINISHER_READY "   " HOLD_MOVE "\n" RIDE_ATTACKS,
+    FINISHER_READY "   " HOLD_MOVE "\n" RIDE_ATTACKS,
 };
 
 static MessageFn original_message;
@@ -45,6 +59,55 @@ static int32_t guide_id = -1;
 static RidePrompt shown;
 static uint32_t moved_node;
 static float original_transform[3], applied_transform[3];
+static float finisher_gauge = -1.0f;
+static bool finisher_playing;
+static bool mount_prompt_visible;
+
+void set_finisher_hud(float gauge, bool playing)
+{
+    finisher_gauge = gauge;
+    finisher_playing = playing;
+}
+
+__attribute__((visibility("default"))) void forge_onImGuiFreeRender(void)
+{
+    if (!mount_prompt_visible && finisher_gauge < 0.0f)
+        return;
+    const Viewport *view = igGetMainViewport();
+    if (!view || view->size.x < 100.0f || view->size.y < 100.0f)
+        return;
+    void *draw = igGetForegroundDrawList_Nil();
+    if (!draw)
+        return;
+    float scale = view->size.y / 720.0f;
+    if (mount_prompt_visible) {
+        float x = view->pos.x + view->size.x * 0.5f;
+        float y = view->pos.y + view->size.y * 0.68f;
+        void *font = igGetFont();
+        ImDrawList_AddRectFilled(draw, (Vec2){x - 43.0f * scale, y - 20.0f * scale},
+            (Vec2){x + 43.0f * scale, y + 20.0f * scale}, 0xe622201c, 5.0f * scale, 0);
+        ImDrawList_AddCircleFilled(draw, (Vec2){x - 27.0f * scale, y}, 11.5f * scale, 0xfff7ecdb, 0);
+        ImDrawList_AddText_FontPtr(draw, font, 19.0f * scale,
+            (Vec2){x - 33.0f * scale, y - 9.5f * scale}, 0xff21201f, "A", 0, 0.0f, 0);
+        ImDrawList_AddText_FontPtr(draw, font, 28.0f * scale,
+            (Vec2){x - 9.0f * scale, y - 14.0f * scale}, 0xfff7ecdb, "御龙", 0, 0.0f, 0);
+    }
+    if (finisher_gauge < 0.0f)
+        return;
+    float width = 150.0f * scale;
+    float x = view->pos.x + view->size.x * 0.065f;
+    float y = view->pos.y + view->size.y * 0.87f;
+    bool ready = finisher_gauge >= 100.0f;
+    uint32_t color = (ready || finisher_playing) ? 0xff59ccff : 0xffcbb151;
+    const char *label = finisher_playing ? "御龙绝技释放中" : "御龙绝技";
+    ImDrawList_AddText_Vec2(draw, (Vec2){x, y}, 0xff171717, label, 0);
+    ImDrawList_AddText_Vec2(draw, (Vec2){x - 1.0f, y - 1.0f}, 0xfff7ecdb, label, 0);
+    y += 23.0f * scale;
+    ImDrawList_AddRectFilled(draw, (Vec2){x, y}, (Vec2){x + width, y + 8.0f * scale}, 0xd921201e, 2.0f, 0);
+    if (finisher_gauge > 0.0f)
+        ImDrawList_AddRectFilled(draw, (Vec2){x + 1.0f, y + 1.0f},
+            (Vec2){x + 1.0f + (width - 2.0f) * finisher_gauge / 100.0f, y + 8.0f * scale - 1.0f}, color, 2.0f, 0);
+}
 
 static void position_ride_guide(uint32_t info, bool compact)
 {
@@ -104,6 +167,10 @@ void init_ride_hud(uint32_t base)
 
 void update_ride_hud(RidePrompt prompt)
 {
+    // The interaction label is frame driven. Do not enqueue a quest notice.
+    mount_prompt_visible = prompt == RIDE_PROMPT_MOUNT && ride_config.show_prompts >= 1.0f;
+    if (prompt == RIDE_PROMPT_MOUNT)
+        prompt = RIDE_PROMPT_NONE;
     if (!main_base || (prompt == RIDE_PROMPT_NONE && guide_id < 0))
         return;
     FindUIFn scene_ui = (FindUIFn)(main_base + 0x55d2b4);
@@ -121,7 +188,7 @@ void update_ride_hud(RidePrompt prompt)
     uint32_t current = READ(uint32_t, info + INFO_CURRENT);
     uint32_t queued = READ(uint32_t, info + INFO_QUEUE_LENGTH);
     bool owns_notice = guide_id >= 0 && current && READ(int32_t, current + NOTICE_ID) == guide_id;
-    position_ride_guide(info, owns_notice && shown >= RIDE_PROMPT_RIDING && shown <= RIDE_PROMPT_LEGACY);
+    position_ride_guide(info, owns_notice && shown >= RIDE_PROMPT_RIDING && shown <= RIDE_PROMPT_LEGACY_READY);
     if (owns_notice) {
         if (READ(uint32_t, info + INFO_PHASE) == 1) {
             // Keep the native panel open while it is ours. Yield to real quest notices.

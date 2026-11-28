@@ -1,4 +1,4 @@
 {
- global: init; fini; forge_onLoad; forge_onInit; forge_onUpdate; forge_onImGuiRender;
- local: *;
+    global: init; fini; forge_onLoad; forge_onInit; forge_onUpdate; forge_onImGuiFreeRender;
+    local: *;
 };

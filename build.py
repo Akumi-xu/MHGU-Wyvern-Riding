@@ -28,9 +28,10 @@ def main():
         "-fno-unwind-tables", "-fno-asynchronous-unwind-tables", "-fvisibility=hidden",
         "-nostdlib", "-shared", "-Wall", "-Wextra", "-Werror",
         str(PROJECT / "src/rathian_ride.c"), str(PROJECT / "src/ride_config.c"), str(PROJECT / "src/ride_hud.c"),
+        str(PROJECT / "src/ride_audio.c"),
         str(platform / "start.S"),
         "-Wl,-T," + str(platform / "switch32.ld"), "-Wl,--hash-style=both",
-        "-Wl,--version-script=" + str(platform / "exports.map"),
+        "-Wl,--version-script=" + str(PROJECT / "src/exports.map"),
         "-Wl,--build-id=none", "-Wl,-z,noexecstack", "-Wl,-init,init,-fini,fini", "-o", str(elf),
     ], check=True)
     with elf.open("rb") as stream:
@@ -40,9 +41,11 @@ def main():
                    if symbol.name and symbol.entry.st_shndx == "SHN_UNDEF"}
     assert imports == {"forge_mem_getMainTextAddr", "forge_hook_create", "forge_input_isDown",
                        "forge_input_getStickL", "forge_input_getStickR", "forge_log",
-                       "fopen", "fread", "fclose"}, imports
+                       "fopen", "fread", "fclose", "igGetMainViewport", "igGetForegroundDrawList_Nil",
+                       "ImDrawList_AddRectFilled", "ImDrawList_AddText_Vec2",
+                       "ImDrawList_AddCircleFilled", "ImDrawList_AddText_FontPtr", "igGetFont"}, imports
     data = bytearray(convert(elf.read_bytes()))
-    data[0x40:0x60] = b"MHGU.WyvernRiding.v0.15.0".ljust(32, b"\0")
+    data[0x40:0x60] = b"MHGU.WyvernRiding.v0.18.17".ljust(32, b"\0")
     nro.write_bytes(data)
     subprocess.run([sys.executable, str(PROJECT / "tools/check_relocations.py"), str(nro)], check=True)
     print(nro)
