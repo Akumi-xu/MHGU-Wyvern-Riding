@@ -1,3 +1,13 @@
+## [当前源码 / Current source · v1.0-Relink](relink/BUILD.md)
+
+`rathian-ride` · [源码 / Code](relink/01_plugins/rathian_ride/src/rathian_ride.c) · [构建说明 / Build guide](relink/BUILD.md)
+
+本次更新仅同步 Relink 正式版源码和构建资料。安装包与 Release 保持原样，下方既有下载对应各自标注的版本。构建所需的游戏资源、工具链和私有输入请在本地准备。
+
+This update adds the current Relink source and build notes only. Existing packages and releases retain their listed versions. Supply the required game assets, toolchain and private inputs locally.
+
+---
+
 # MHGU 多怪物御龙 · Wyvern Riding
 
 ## 中文
